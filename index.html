@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Hug Day ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #ffe6ea 0%, #ffc1cc 100%);
+            --primary: #ff5c8d;
+            --dark: #5d4037;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Nunito', sans-serif; /* Soft rounded font */
+            background: var(--bg-gradient);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            color: var(--dark);
+        }
+
+        /* --- Orientation Warning --- */
+        #landscape-warning {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #ff8fa3; z-index: 9999;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            color: white; text-align: center;
+            display: none;
+        }
+        @media screen and (orientation: portrait) {
+            #landscape-warning { display: flex; }
+        }
+
+        /* --- Background Floating Elements --- */
+        .bg-elements { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden;}
+        .heart-float { position: absolute; opacity: 0.6; animation: floatUp linear infinite; color: #fff; text-shadow: 0 0 5px #ffb7b2; }
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* --- Screens --- */
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.8s ease; z-index: 5;
+        }
+        .screen.active { opacity: 1; pointer-events: all; }
+
+        h1, h2 { font-family: 'Pacifico', cursive; color: #d81b60; text-shadow: 1px 1px 0 #fff; margin: 10px 0; font-weight: normal; }
+        
+        .btn {
+            background: var(--white); color: var(--primary);
+            padding: 12px 35px; border-radius: 50px;
+            font-size: 1.4rem; border: 3px solid var(--primary);
+            font-family: 'Pacifico', cursive;
+            cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .btn:hover { transform: scale(1.05); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+
+        /* --- 1. Entrance --- */
+        #screen-entrance { background: rgba(255,255,255,0.3); backdrop-filter: blur(5px); z-index: 100; }
+
+        /* --- 2. Character Selection --- */
+        .char-container { display: flex; gap: 40px; margin-top: 30px; }
+        .char-wrapper {
+            display: flex; flex-direction: column; align-items: center; cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .char-wrapper:hover { transform: scale(1.1); }
+        .char-wrapper.dimmed { opacity: 0.5; transform: scale(0.9); pointer-events: none; }
+
+        /* --- THE CUTE CHARACTERS (CSS ART) --- */
+        .mascot {
+            width: 140px; height: 140px;
+            background: #fff;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 3px solid #fff0f3;
+        }
+        /* Common Face Features */
+        .eyes { position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%); width: 70px; display: flex; justify-content: space-between; }
+        .eye { width: 14px; height: 14px; background: #333; border-radius: 50%; animation: blink 4s infinite; }
+        .mouth {
+            width: 16px; height: 8px; border-bottom: 3px solid #333; border-radius: 0 0 16px 16px;
+            position: absolute; top: 62%; left: 50%; transform: translateX(-50%);
+        }
+        .cheeks { position: absolute; top: 58%; width: 100%; display: flex; justify-content: space-between; padding: 0 15px; }
+        .cheek { width: 22px; height: 12px; background: #ffb7b2; border-radius: 50%; opacity: 0.6; }
+
+        /* Character 1: The Bear */
+        .ear-bear {
+            width: 40px; height: 40px; background: #fff; border-radius: 50%; position: absolute; top: -5px; z-index: -1;
+            border: 3px solid #fff0f3;
+        }
+        .ear-bear.l { left: 5px; } .ear-bear.r { right: 5px; }
+        .ear-inner { width: 20px; height: 20px; background: #ffdae0; border-radius: 50%; position: absolute; top: 10px; left: 10px; }
+
+        /* Character 2: The Bunny */
+        .ear-bunny {
+            width: 30px; height: 70px; background: #fff; border-radius: 30px; position: absolute; top: -40px; z-index: -1;
+            border: 3px solid #fff0f3;
+        }
+        .ear-bunny.l { left: 20px; transform: rotate(-10deg); } .ear-bunny.r { right: 20px; transform: rotate(10deg); }
+        .ear-bunny .ear-inner { width: 14px; height: 50px; top: 10px; left: 8px; border-radius: 20px; }
+
+        /* Character 3: The Kitty */
+        .ear-cat {
+            width: 0; height: 0;
+            border-left: 25px solid transparent; border-right: 25px solid transparent; border-bottom: 50px solid #fff;
+            position: absolute; top: -25px; z-index: -1;
+        }
+        .ear-cat.l { left: -5px; transform: rotate(-20deg); } .ear-cat.r { right: -5px; transform: rotate(20deg); }
+        .ear-cat::after {
+            content:''; position: absolute; top: 20px; left: -10px;
+            border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 20px solid #ffdae0;
+        }
+
+        @keyframes blink { 0%, 96%, 100% { height: 14px; transform: translateY(0); } 98% { height: 2px; transform: translateY(6px); } }
+
+        /* --- Fainted State (X Eyes) --- */
+        .fainted .eye {
+            background: transparent !important;
+            height: 14px !important;
+            width: 14px !important;
+            border-radius: 0 !important;
+            animation: none !important;
+            position: relative;
+        }
+        .fainted .eye::before, .fainted .eye::after {
+            content: '';
+            position: absolute;
+            width: 18px; height: 4px;
+            background: #333;
+            top: 5px; left: -2px;
+            border-radius: 2px;
+        }
+        .fainted .eye::before { transform: rotate(45deg); }
+        .fainted .eye::after { transform: rotate(-45deg); }
+
+        /* Chat Bubbles */
+        .bubble {
+            background: white; padding: 10px 20px; border-radius: 20px;
+            position: absolute; top: -60px; left: 50%; transform: translateX(-50%) scale(0);
+            white-space: nowrap; font-weight: bold; color: var(--primary);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            font-family: 'Nunito', sans-serif;
+        }
+        .bubble.show { transform: translateX(-50%) scale(1); }
+        .bubble::after {
+            content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+            border-width: 10px 10px 0; border-style: solid; border-color: white transparent transparent transparent;
+        }
+
+        /* --- 3. Drawing Screen --- */
+        #screen-draw { cursor: crosshair; }
+        #canvas-wrapper {
+            position: relative; background: #fff; padding: 10px; border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); margin-bottom: 10px;
+            transform: scale(1); transition: opacity 0.5s;
+            flex-shrink: 1;
+        }
+        canvas { border: 2px dashed #ffcad4; border-radius: 10px; touch-action: none; display: block;}
+        
+        #peeking-corner {
+            position: fixed; bottom: -20px; right: -20px;
+            width: 150px; height: 150px;
+            transform: translate(100%, 100%) rotate(20deg);
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 50;
+        }
+        #peeking-corner.peek { transform: translate(-10px, -10px) rotate(-10deg); }
+        
+        #peek-bubble {
+            position: absolute; top: -50px; right: 80px;
+            background: white; padding: 8px 15px; border-radius: 15px 15px 0 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; width: 160px;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        /* --- 4. The Hug / Finale --- */
+        
+        #actor-char {
+            position: absolute; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%);
+            transition: top 1.5s ease-in-out, left 1.5s ease-in-out, transform 0.5s; 
+            opacity: 0; 
+            z-index: 20; 
+        }
+        
+        .walking { animation: waddle 0.5s infinite alternate; }
+        @keyframes waddle { from { transform: translate(-50%, -50%) rotate(-5deg); } to { transform: translate(-50%, -50%) rotate(5deg); } }
+
+        /* Updated Hug Animation: Move closer and rotate slightly instead of just scaling */
+        .hugging { animation: hugSqueeze 1s infinite alternate; }
+        @keyframes hugSqueeze {
+            0% { transform: translate(-50%, -50%) rotate(0deg) translateX(0); }
+            100% { transform: translate(-50%, -50%) rotate(-5deg) translateX(-10px); }
+        }
+
+        .fainted {
+            /* Faint to the right */
+            transform: translate(-50%, -50%) rotate(90deg) translate(20px, 0) !important;
+        }
+        
+        .blush-lines {
+            position: absolute; width: 100%; height: 100%; top: -20px;
+            opacity: 0; transition: opacity 0.5s;
+        }
+        .b-line { width: 4px; height: 15px; background: #ff4081; position: absolute; border-radius: 2px; }
+
+        /* Text Layouts */
+        .text-top-container {
+            position: absolute; top: 12%; width: 100%; text-align: center; z-index: 60;
+        }
+        .text-bottom-container {
+            position: absolute; bottom: 5%; width: 100%; text-align: center; z-index: 60;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+        }
+
+        .msg-line { font-size: 2rem; color: #d81b60; opacity: 0; transform: translateY(20px); transition: all 0.5s; margin: 5px 0; font-family: 'Pacifico'; text-shadow: 1px 1px 0 white;}
+        .msg-visible { opacity: 1; transform: translateY(0); }
+        
+        /* New Celebration Screen */
+        #screen-celebration {
+            background: rgba(255,255,255,0.9);
+            z-index: 200;
+        }
+        #confetti-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 55; }
+
+        #final-drawing-display {
+            position: absolute; 
+            top: 50%;
+            left: 50%; 
+            transform: translate(-50%, -50%);
+            border: none; box-shadow: none;
+            z-index: 10;
+            transition: left 1.5s ease-in-out;
+            max-width: 40%;
+        }
+        #final-drawing-display img {
+            max-width: 100%;
+            max-height: 50vh;
+            display: block;
+            /* No border background for realism */
+            background: transparent;
+        }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="landscape-warning">
+        <div style="font-size: 4rem;">📱🔄</div>
+        <h2>Please Rotate Your Phone</h2>
+        <p>This experience is best viewed in landscape mode!</p>
+    </div>
+
+    <div class="bg-elements" id="bg-container"></div>
+
+    <div class="screen active" id="screen-entrance">
+        <h1 style="font-size: 3.5rem; color: #ff5c8d;">Happy Hug Day!</h1>
+        <p style="font-size: 1.3rem; margin-bottom: 30px; font-weight: bold;">A little gift for my favorite person...</p>
+        <button class="btn" onclick="startJourney()">Open Gift 🎁</button>
+    </div>
+
+    <div class="screen" id="screen-select">
+        <h2>Who is your favorite hugger?</h2>
+        <div class="char-container">
+            <div class="char-wrapper" onclick="selectChar('bear', this)">
+                <div class="mascot">
+                    <div class="ear-bear l"><div class="ear-inner"></div></div>
+                    <div class="ear-bear r"><div class="ear-inner"></div></div>
+                    <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+                    <div class="cheeks"><div class="cheek"></div><div class="cheek"></div></div>
+                    <div class="mouth"></div>
+                    <div class="bubble">Oh, I'm Pranay... You chose me? 🐻</div>
+                </div>
+            </div>
+            <div class="char-wrapper" onclick="selectChar('bunny', this)">
+                <div class="mascot">
+                    <div class="ear-bunny l"><div class="ear-inner"></div></div>
+                    <div class="ear-bunny r"><div class="ear-inner"></div></div>
+                    <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+                    <div class="cheeks"><div class="cheek"></div><div class="cheek"></div></div>
+                    <div class="mouth"></div>
+                    <div class="bubble">I'm Pranay! Hop into my arms! 🐰</div>
+                </div>
+            </div>
+            <div class="char-wrapper" onclick="selectChar('cat', this)">
+                <div class="mascot">
+                    <div class="ear-cat l"></div>
+                    <div class="ear-cat r"></div>
+                    <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+                    <div class="cheeks"><div class="cheek"></div><div class="cheek"></div></div>
+                    <div class="mouth"></div>
+                    <div class="bubble">Meow? I mean... I'm Pranay! 😺</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="screen" id="screen-draw">
+        <h2>Draw Yourself, Ma'am! 🎨</h2>
+        <div id="canvas-wrapper">
+            <canvas id="drawCanvas" width="400" height="300"></canvas>
+        </div>
+        <div style="display: flex; gap: 15px;">
+            <button class="btn" onclick="clearCanvas()" style="padding: 10px 20px; font-size: 1rem; background: #fff0f3; border-color: #ffcad4;">Clear</button>
+            <button class="btn" onclick="finishDrawing()" style="padding: 10px 20px; font-size: 1rem;">I'm Done!</button>
+        </div>
+
+        <div id="peeking-corner">
+            <div id="peek-bubble">Taking your time, huh?</div>
+            <div id="peeker-visual" style="width:100%; height:100%; position:relative;"></div>
+        </div>
+    </div>
+
+    <div class="screen" id="screen-finale">
+        
+        <div class="text-top-container">
+            <div id="msg-top" class="msg-line" style="font-size: 2.5rem;">Pranay lost it hugging you... 😵‍💫❤️</div>
+        </div>
+
+        <div id="final-drawing-display"></div>
+        
+        <div id="actor-char">
+            <div class="blush-lines">
+                <div class="b-line" style="left: 20%; top: -10px; transform: rotate(-20deg);"></div>
+                <div class="b-line" style="left: 50%; top: -15px;"></div>
+                <div class="b-line" style="left: 80%; top: -10px; transform: rotate(20deg);"></div>
+            </div>
+        </div>
+
+        <div class="text-bottom-container">
+            <div id="msg-bottom" class="msg-line" style="font-size: 1.3rem; color: #555; font-family: 'Nunito', sans-serif; font-weight: bold;">(Screenshot your drawing skills & send me 🥺)</div>
+            <button id="final-btn" class="btn msg-line" style="display:none; padding: 10px 30px; font-size: 1.2rem;" onclick="showCelebration()">Click Here ✨</button>
+        </div>
+    </div>
+
+    <div class="screen" id="screen-celebration">
+        <canvas id="confetti-canvas"></canvas>
+        <h1 style="font-size: 5rem; text-align: center; color: #ff4081; z-index: 60; line-height: 1.2;">Happy Hug Day!</h1>
+        <p style="font-size: 1.8rem; margin-top: 20px; font-weight: bold; color: #555;">Sending you the biggest hug ever!</p>
+    </div>
+
+<script>
+    /* --- Logic & Data --- */
+    let selectedType = null;
+    let selectedHTML = '';
+    const jokes = [
+        "Is that my nose? 👃",
+        "Make me look handsome!",
+        "I'm waiting for that hug...",
+        "Are we there yet?",
+        "Wow, a true artist! 🎨",
+        "I'm getting shy... 👉👈",
+        "Peeking... 👀"
+    ];
+    let peekInterval;
+
+    // Background Hearts
+    const bgContainer = document.getElementById('bg-container');
+    const symbols = ['❤️', '💖', '🧸', '🌸'];
+    setInterval(() => {
+        const el = document.createElement('div');
+        el.className = 'heart-float';
+        el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+        el.style.left = Math.random() * 100 + '%';
+        el.style.fontSize = (Math.random() * 20 + 20) + 'px';
+        el.style.animationDuration = (Math.random() * 3 + 4) + 's';
+        bgContainer.appendChild(el);
+        setTimeout(() => el.remove(), 7000);
+    }, 500);
+
+    /* --- Navigation --- */
+    function switchScreen(from, to) {
+        document.getElementById(from).classList.remove('active');
+        setTimeout(() => {
+            document.getElementById(to).classList.add('active');
+        }, 500);
+    }
+
+    function startJourney() {
+        document.getElementById('bg-music').play().catch(e => console.log("Music blocked"));
+        switchScreen('screen-entrance', 'screen-select');
+    }
+
+    /* --- Selection --- */
+    function selectChar(type, element) {
+        if(selectedType) return;
+        selectedType = type;
+        
+        selectedHTML = element.querySelector('.mascot').innerHTML;
+
+        const wrappers = document.querySelectorAll('.char-wrapper');
+        wrappers.forEach(w => {
+            if(w !== element) w.classList.add('dimmed');
+        });
+
+        const bubble = element.querySelector('.bubble');
+        bubble.classList.add('show');
+
+        setTimeout(() => {
+            prepareDrawingScreen();
+            switchScreen('screen-select', 'screen-draw');
+        }, 2000);
+    }
+
+    /* --- Drawing Screen Logic --- */
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d');
+    let painting = false;
+
+    function prepareDrawingScreen() {
+        const peekerVis = document.getElementById('peeker-visual');
+        const miniMascot = document.createElement('div');
+        miniMascot.className = 'mascot';
+        miniMascot.innerHTML = selectedHTML;
+        const oldBubble = miniMascot.querySelector('.bubble');
+        if(oldBubble) oldBubble.remove();
+        peekerVis.appendChild(miniMascot);
+
+        startPeeking();
+        
+        const totalHeight = window.innerHeight;
+        const totalWidth = window.innerWidth;
+        let maxCanvasHeight = totalHeight - 170;
+        if (maxCanvasHeight > 300) maxCanvasHeight = 300;
+        if (maxCanvasHeight < 150) maxCanvasHeight = 150;
+        canvas.height = maxCanvasHeight;
+        
+        if (totalWidth < 600) {
+             canvas.width = totalWidth - 40;
+        } else {
+             canvas.width = 400;
+        }
+        setupCanvas();
+    }
+
+    function setupCanvas() {
+        ctx.lineCap = "round";
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#5d4037";
+
+        const start = (e) => { painting = true; draw(e); };
+        const end = () => { painting = false; ctx.beginPath(); };
+        const draw = (e) => {
+            if (!painting) return;
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+            ctx.lineTo(x, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y);
+        };
+        canvas.addEventListener("mousedown", start); canvas.addEventListener("touchstart", start);
+        canvas.addEventListener("mouseup", end); canvas.addEventListener("touchend", end);
+        canvas.addEventListener("mousemove", draw); canvas.addEventListener("touchmove", draw);
+    }
+
+    function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+    function startPeeking() {
+        const peeker = document.getElementById('peeking-corner');
+        const bubble = document.getElementById('peek-bubble');
+        peekInterval = setInterval(() => {
+            peeker.classList.add('peek');
+            if(Math.random() > 0.3) {
+                setTimeout(() => {
+                    bubble.innerText = jokes[Math.floor(Math.random() * jokes.length)];
+                    bubble.style.opacity = 1;
+                    setTimeout(() => bubble.style.opacity = 0, 2000);
+                }, 500);
+            }
+            setTimeout(() => { peeker.classList.remove('peek'); }, 3000);
+        }, 5000);
+    }
+
+    /* --- The Finale Sequence --- */
+    function finishDrawing() {
+        clearInterval(peekInterval);
+        document.getElementById('peeking-corner').style.display = 'none';
+        
+        const finalImg = new Image();
+        finalImg.src = canvas.toDataURL();
+        const display = document.getElementById('final-drawing-display');
+        display.innerHTML = ''; 
+        display.appendChild(finalImg);
+
+        display.style.left = "50%";
+
+        const actor = document.getElementById('actor-char');
+        actor.innerHTML = '';
+        const blushDiv = document.createElement('div');
+        blushDiv.className = 'blush-lines';
+        blushDiv.innerHTML = '<div class="b-line" style="left: 20%; top: -10px; transform: rotate(-20deg);"></div><div class="b-line" style="left: 50%; top: -15px;"></div><div class="b-line" style="left: 80%; top: -10px; transform: rotate(20deg);"></div>';
+        actor.appendChild(blushDiv);
+
+        const actorMascot = document.createElement('div');
+        actorMascot.className = 'mascot';
+        actorMascot.innerHTML = selectedHTML;
+        if(actorMascot.querySelector('.bubble')) actorMascot.querySelector('.bubble').remove();
+        actor.appendChild(actorMascot);
+
+        // Teleport to OFF SCREEN RIGHT
+        actor.style.transition = 'none'; 
+        actor.style.left = "120%"; 
+        actor.style.opacity = "1"; 
+        
+        void actor.offsetWidth; // Force Reflow
+        
+        actor.style.transition = 'top 1.5s ease-in-out, left 1.5s ease-in-out, transform 0.5s';
+
+        switchScreen('screen-draw', 'screen-finale');
+
+        setTimeout(() => {
+            // --- MOVEMENT TO TOUCH ---
+            // Move drawing left (45%)
+            display.style.left = "45%"; 
+            
+            // Move character very close to the drawing (52%) - overlapping slightly
+            actor.classList.add('walking');
+            actor.style.left = "53%"; 
+            
+            setTimeout(() => {
+                // HUG
+                actor.classList.remove('walking');
+                actor.classList.add('hugging');
+                
+                setTimeout(() => {
+                    // FAINT
+                    actor.classList.remove('hugging');
+                    actor.querySelector('.blush-lines').style.opacity = 1;
+                    
+                    setTimeout(() => {
+                        actor.classList.add('fainted');
+                        // Add class to mascot to trigger X Eyes
+                        actor.querySelector('.mascot').classList.add('fainted');
+                        
+                        showFinalMessages();
+                    }, 1000);
+
+                }, 2500);
+
+            }, 1500);
+
+        }, 800);
+    }
+
+    function showFinalMessages() {
+        // Show Top Text
+        const topText = document.getElementById('msg-top');
+        topText.classList.add('msg-visible');
+
+        // Show Bottom Text and Button after delay
+        setTimeout(() => {
+            const bottomText = document.getElementById('msg-bottom');
+            bottomText.classList.add('msg-visible');
+            
+            const btn = document.getElementById('final-btn');
+            btn.style.display = 'inline-block';
+            // Slight delay for button animation
+            setTimeout(() => btn.classList.add('msg-visible'), 100);
+        }, 1500);
+    }
+
+    function showCelebration() {
+        switchScreen('screen-finale', 'screen-celebration');
+        startConfetti();
+    }
+
+    /* --- Confetti --- */
+    function startConfetti() {
+        const cCanvas = document.getElementById('confetti-canvas');
+        const cCtx = cCanvas.getContext('2d');
+        cCanvas.width = window.innerWidth;
+        cCanvas.height = window.innerHeight;
+
+        const particles = [];
+        const colors = ['#ff4081', '#64ffda', '#ffd740', '#ffffff'];
+
+        for(let i=0; i<150; i++) {
+            particles.push({
+                x: Math.random() * cCanvas.width,
+                y: Math.random() * cCanvas.height - cCanvas.height,
+                vx: Math.random() * 2 - 1,
+                vy: Math.random() * 3 + 2,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                size: Math.random() * 8 + 4
+            });
+        }
+
+        function animate() {
+            cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+            particles.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                if(p.y > cCanvas.height) p.y = -20;
+                cCtx.fillStyle = p.color; cCtx.fillRect(p.x, p.y, p.size, p.size);
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    }
+
+</script>
+</body>
+</html>
